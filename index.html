@@ -1,367 +1,80 @@
-<!DOCTYPE html>
+
+<!doctype html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Avaris – Die Welt der Veyra</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101c1b"><title>Avaris – Mooslichtung</title>
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;background:#111b1b;color:#f5f0e5;
- font-family:system-ui,-apple-system,sans-serif;
-}
-header{
- padding:15px 20px;
- background:linear-gradient(110deg,#172b29,#263d35);
- border-bottom:1px solid #53675a;
- display:flex;justify-content:space-between;align-items:center;
-}
-.brand{font-family:Georgia,serif;font-size:25px;letter-spacing:4px;color:#e8d2a0}
-.subtitle{font-size:11px;color:#aab8a7;letter-spacing:2px}
-main{max-width:1100px;margin:auto;padding:14px}
-.scene{
- position:relative;overflow:hidden;border-radius:18px;
- border:1px solid #637765;box-shadow:0 18px 55px #0008;
- background:#526c4b;
-}
-canvas{display:block;width:100%;height:auto;touch-action:none}
-.location{
- position:absolute;top:15px;left:15px;
- padding:9px 14px;border-radius:10px;
- background:#17251edb;backdrop-filter:blur(8px);
- border:1px solid #ffffff25;font-size:13px;
-}
-.location small{display:block;color:#b9c9ae;font-size:10px;letter-spacing:2px}
-.bottom{
- display:grid;grid-template-columns:1fr auto;gap:12px;
- margin-top:13px;
-}
-.panel{
- background:linear-gradient(145deg,#263a32,#1c2b28);
- border:1px solid #455c4c;border-radius:14px;padding:14px;
-}
-#log{font-size:14px;color:#e3ddca;line-height:1.6;min-height:43px}
-.actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
-button{
- border:1px solid #647c65;background:#354b3c;color:#f5f0e5;
- padding:10px 13px;border-radius:9px;font-size:13px;
- cursor:pointer;transition:.18s;
-}
-button:hover{background:#506a50;border-color:#c5b17d}
-button:active{transform:scale(.97)}
-.primary{background:#8c7143;border-color:#c8a86c}
-.controls{display:grid;grid-template-columns:repeat(3,43px);gap:5px}
-.controls button{height:42px;padding:0;font-size:19px}
-.empty{visibility:hidden}
-.footer{color:#819387;font-size:11px;text-align:center;padding:15px}
-@media(max-width:650px){
- main{padding:8px}.bottom{grid-template-columns:1fr}
- header{padding:12px}.brand{font-size:21px}
- .panel{padding:11px}
-}
-</style>
-</head>
+:root{--ink:#edf0df;--muted:#aab8a7;--gold:#d8b878;--panel:rgba(16,28,26,.92);--line:rgba(222,207,164,.22)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101c1b;color:var(--ink);font-family:Inter,system-ui,Segoe UI,sans-serif;touch-action:none}#game{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.topbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:linear-gradient(180deg,rgba(8,18,17,.88),transparent);pointer-events:none}.brand{font:600 19px Georgia,serif;letter-spacing:4px;color:#e8d5a5;text-shadow:0 2px 8px #000}.region{font-size:11px;letter-spacing:2px;color:#d4dfca;text-align:right}.region b{display:block;font-size:14px;letter-spacing:.4px;color:#fff}
+.hud{position:absolute;left:16px;top:72px;width:min(250px,48vw);padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(12px);box-shadow:0 12px 35px #0005}.hudrow{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-bottom:6px}.bar{height:5px;border-radius:8px;background:#35433a;overflow:hidden;margin:5px 0 9px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#a4bb78,#d5d69b);width:100%}.quest{font-size:12px;line-height:1.45;color:#e9dfc6}.quest small{display:block;color:var(--gold);font-size:9px;letter-spacing:1.6px;margin-bottom:4px}
+.bottom{position:absolute;left:16px;right:16px;bottom:14px;display:flex;justify-content:space-between;align-items:end;gap:12px;pointer-events:none}.message{max-width:min(560px,66vw);min-height:72px;padding:13px 16px;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(12px);box-shadow:0 10px 30px #0005;pointer-events:auto}.speaker{font-size:10px;letter-spacing:1.8px;color:var(--gold);margin-bottom:5px}.msgtext{font-size:13px;line-height:1.45;color:#f0eddf}.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;pointer-events:auto}.btn{border:1px solid var(--line);background:rgba(17,31,27,.92);color:#f1eddf;border-radius:11px;padding:11px 13px;font-size:12px;font-weight:600;box-shadow:0 5px 18px #0004;backdrop-filter:blur(8px)}.btn:active{transform:scale(.96);background:#52664b}.btn.primary{background:#806b42;border-color:#d4b77a}.btn.icon{min-width:44px;padding:11px}
+.joy{position:absolute;left:22px;bottom:116px;width:116px;height:116px;border-radius:50%;background:rgba(12,24,22,.35);border:1px solid #e6e2c34a;display:none;touch-action:none}.joy .nub{position:absolute;width:48px;height:48px;border-radius:50%;left:33px;top:33px;background:rgba(224,211,167,.6);border:1px solid #fff8;box-shadow:0 3px 12px #0005}.hint{position:absolute;right:18px;top:72px;padding:8px 11px;background:#10201bc9;border:1px solid var(--line);border-radius:10px;color:#d5ddc8;font-size:10px;letter-spacing:.5px}
+.modal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:#07110fd9;backdrop-filter:blur(8px)}.modal.open{display:flex}.card{width:min(560px,100%);max-height:85vh;overflow:auto;background:linear-gradient(145deg,#263a32,#172522);border:1px solid #bca87955;border-radius:18px;padding:20px;box-shadow:0 25px 80px #0009}.card h2{font:500 24px Georgia,serif;color:#e6d2a3;margin:0 0 8px}.card p{font-size:13px;line-height:1.6;color:#d8dfd1}.choices{display:grid;gap:8px;margin-top:14px}.choice{text-align:left;padding:13px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff0b;color:#f4efdf;font-size:13px}.choice:active{background:#ffffff20}.small{color:#9eae9d;font-size:11px}.combatrow{display:flex;gap:12px;align-items:center;padding:12px;border-radius:12px;background:#ffffff0b;margin:10px 0}.orb{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e0d6aa,#748a63 60%,#344b3b);box-shadow:inset 0 0 0 2px #ffffff38}.enemy{background:radial-gradient(circle at 35% 30%,#e8c0a0,#a05d4d 60%,#542f32)}.stats{flex:1;font-size:12px}.hp{height:6px;background:#3c4740;border-radius:9px;overflow:hidden;margin-top:7px}.hp i{display:block;height:100%;background:#a6c27b}.close{float:right}
+@media(min-width:800px){.joy{display:none!important}.hint{display:block}}@media(max-width:799px){.joy{display:block}.bottom{left:12px;right:12px;bottom:10px}.message{max-width:62vw;min-height:66px;padding:10px 12px}.msgtext{font-size:12px}.actions{max-width:34vw}.btn{padding:10px;font-size:11px}.hint{display:none}.hud{top:68px}}
+</style></head>
 <body>
-<header>
- <div>
-  <div class="brand">AVARIS</div>
-  <div class="subtitle">DIE WELT DER VEYRA</div>
- </div>
- <div style="text-align:right;font-size:12px;color:#c6c6aa">
-  Kapitel I<br><span style="color:#8eaa91">Die Mooslichtung</span>
- </div>
-</header>
-
-<main>
- <div class="scene">
-  <canvas id="game" width="960" height="600"></canvas>
-  <div class="location">
-   <small>AKTUELLE REGION</small>
-   Mooslichtung · Avaris
-  </div>
- </div>
-
- <div class="bottom">
-  <div class="panel">
-   <div style="font-size:11px;color:#a9bd9d;letter-spacing:2px;margin-bottom:7px">GESCHENISSE</div>
-   <div id="log">Der Morgennebel lichtet sich. Liora wartet auf dich. Vor euch liegt die weite Welt von Avaris.</div>
-   <div class="actions">
-    <button class="primary" onclick="interact()">Untersuchen / Sprechen</button>
-    <button onclick="battle()">Übungskampf</button>
-    <button onclick="showTeam()">Dein Team</button>
-    <button onclick="save()">Speichern</button>
-    <button onclick="load()">Laden</button>
-   </div>
-  </div>
-  <div class="panel" style="display:flex;flex-direction:column;justify-content:center;align-items:center">
-   <div style="font-size:10px;color:#a9bd9d;letter-spacing:2px;margin-bottom:8px">BEWEGUNG</div>
-   <div class="controls">
-    <span class="empty"></span><button onclick="move(0,-1)">▲</button><span class="empty"></span>
-    <button onclick="move(-1,0)">◀</button><button onclick="move(0,1)">▼</button><button onclick="move(1,0)">▶</button>
-   </div>
-   <div style="font-size:10px;color:#87988a;margin-top:9px">WASD / Pfeiltasten</div>
-  </div>
- </div>
- <div class="footer">AVARIS · Eine Welt, die auf dich wartet</div>
-</main>
-
+<canvas id="game"></canvas>
+<div class="topbar"><div class="brand">AVARIS</div><div class="region"><b>Mooslichtung</b>Die Grenzlande · Früher Morgen</div></div>
+<div class="hud"><div class="hudrow"><span>DER UNBEKANNTE</span><span id="coin">8 Silberkronen</span></div><div class="bar"><i></i></div><div class="quest"><small>AKTUELLES VORHABEN</small><span id="quest">Sprich mit Liora und erkunde die Lichtung.</span></div></div>
+<div class="hint">WASD / Pfeiltasten · E Interagieren</div>
+<div class="joy" id="joy"><div class="nub" id="nub"></div></div>
+<div class="bottom"><div class="message"><div class="speaker" id="speaker">ERZÄHLER</div><div class="msgtext" id="msg">Der Nebel zieht langsam zwischen den alten Bäumen davon. Liora wartet ein paar Schritte entfernt.</div></div><div class="actions"><button class="btn icon" id="teamBtn" title="Team">✦</button><button class="btn icon" id="journalBtn" title="Tagebuch">▤</button><button class="btn" id="talkBtn">Interagieren <span class="small">E</span></button></div></div>
+<div class="modal" id="modal"><div class="card" id="card"></div></div>
 <script>
-const canvas=document.getElementById("game");
-const ctx=canvas.getContext("2d");
-const W=960,H=600;
-
-let player={x:390,y:330};
-let liora={x:485,y:325};
-let team=["Hox","Buri","Wuro","Tock-Tock"];
-let steps=0;
-let keys={};
-let last=0;
-let moving=false;
-
-function say(t){document.getElementById("log").textContent=t}
-
-function roundedRect(x,y,w,h,r,color){
- ctx.fillStyle=color;ctx.beginPath();
- ctx.roundRect(x,y,w,h,r);ctx.fill();
-}
-
-function ellipse(x,y,rx,ry,color){
- ctx.fillStyle=color;ctx.beginPath();
- ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();
-}
-
-function background(){
- let g=ctx.createLinearGradient(0,0,0,H);
- g.addColorStop(0,"#829c6c");
- g.addColorStop(.55,"#789567");
- g.addColorStop(1,"#597b54");
- ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-
- // Lichtflecken auf der Wiese
- for(let i=0;i<100;i++){
-  let x=(i*173+31)%W,y=(i*97+21)%H;
-  ellipse(x,y,10+(i%4)*4,4,"#c0c78a18");
- }
-
- // Geschwungener Weg
- ctx.beginPath();
- ctx.moveTo(-20,480);
- ctx.bezierCurveTo(180,420,220,370,400,410);
- ctx.bezierCurveTo(590,460,660,390,980,240);
- ctx.lineTo(980,310);
- ctx.bezierCurveTo(690,470,590,520,380,460);
- ctx.bezierCurveTo(220,415,150,485,-20,530);
- ctx.closePath();
- ctx.fillStyle="#b9a17c";ctx.fill();
- ctx.strokeStyle="#d6c29b55";ctx.lineWidth=4;ctx.stroke();
-
- // Teich
- let water=ctx.createRadialGradient(700,110,5,700,110,110);
- water.addColorStop(0,"#80b6b0");water.addColorStop(1,"#3d777a");
- ellipse(700,115,115,65,"#315e51");
- ellipse(700,108,105,58,water);
- ctx.strokeStyle="#d5e8cb55";ctx.lineWidth=2;
- ctx.beginPath();ctx.ellipse(700,108,73,36,-.1,0,Math.PI*2);ctx.stroke();
- ctx.beginPath();ctx.ellipse(700,108,42,18,-.1,0,Math.PI*2);ctx.stroke();
-
- // Steine am Wasser
- for(let i=0;i<13;i++){
-  let a=i/13*Math.PI*2;
-  let x=700+Math.cos(a)*116,y=110+Math.sin(a)*66;
-  ellipse(x,y,7,5,"#b5b39a");
- }
-
- // Blumen
- for(let i=0;i<95;i++){
-  let x=(i*137+23)%W,y=(i*83+17)%H;
-  if(x>560&&x<820&&y<190)continue;
-  if(y>385&&x<420)continue;
-  ellipse(x,y,2,3,i%3===0?"#f0d9a5":i%3===1?"#d9d9b2":"#d4c4a0");
- }
-
- // Kleine Gräser
- for(let i=0;i<100;i++){
-  let x=(i*97+12)%W,y=(i*149+20)%H;
-  ctx.strokeStyle="#405e3c88";ctx.lineWidth=2;
-  ctx.beginPath();ctx.moveTo(x,y);
-  ctx.lineTo(x-3,y-9);ctx.moveTo(x,y);ctx.lineTo(x+4,y-11);
-  ctx.stroke();
- }
-}
-
-function tree(x,y,s=1){
- ctx.save();ctx.translate(x,y);ctx.scale(s,s);
- // Schatten
- ellipse(5,13,35,13,"#263d2c55");
- // Stamm
- ctx.fillStyle="#604b36";
- ctx.beginPath();ctx.moveTo(-9,-5);ctx.lineTo(-7,-44);
- ctx.lineTo(8,-44);ctx.lineTo(11,-5);ctx.fill();
- // Krone
- ellipse(0,-66,31,34,"#365c3b");
- ellipse(-18,-53,22,25,"#426e45");
- ellipse(18,-53,23,27,"#4c794a");
- ellipse(-7,-79,19,21,"#638b51");
- ellipse(12,-72,17,20,"#547e4a");
- // Licht
- ellipse(-10,-79,10,9,"#a3b87855");
- ctx.restore();
-}
-
-function person(x,y,type){
- ctx.save();ctx.translate(x,y);
- // Schatten
- ellipse(0,4,19,8,"#263b2d66");
- // Beine
- roundedRect(-9,-14,7,18,3,"#433e35");
- roundedRect(3,-14,7,18,3,"#433e35");
- // Körper
- if(type==="liora"){
-  roundedRect(-12,-37,24,28,8,"#b78d64");
-  ctx.fillStyle="#d6b98b";
-  ctx.beginPath();ctx.moveTo(-12,-34);ctx.lineTo(-21,-10);
-  ctx.lineTo(-9,-7);ctx.lineTo(0,-29);ctx.fill();
-  roundedRect(-8,-43,16,10,4,"#e0cba6");
- }else{
-  roundedRect(-12,-37,24,28,7,"#526b77");
-  roundedRect(-14,-32,7,21,3,"#405762");
-  roundedRect(7,-32,7,21,3,"#405762");
-  roundedRect(-10,-10,20,5,2,"#b59a6a");
- }
- // Kopf
- ellipse(0,-48,11,13,"#e3bd98");
- // Haare
- if(type==="liora"){
-  ellipse(0,-57,12,8,"#76503d");
-  ctx.fillStyle="#76503d";
-  ctx.beginPath();ctx.moveTo(-10,-53);ctx.quadraticCurveTo(-17,-34,-10,-27);
-  ctx.lineTo(-5,-41);ctx.fill();
-  ellipse(9,-48,4,14,"#76503d");
- }else{
-  ellipse(0,-57,12,7,"#493c32");
-  ctx.fillStyle="#493c32";
-  ctx.beginPath();ctx.moveTo(-10,-53);ctx.lineTo(-13,-44);
-  ctx.lineTo(-7,-47);ctx.fill();
- }
- // Gesicht
- ellipse(-4,-48,1.3,1.3,"#443b32");
- ellipse(4,-48,1.3,1.3,"#443b32");
- ctx.restore();
-}
-
-function creature(x,y,name){
- ctx.save();ctx.translate(x,y);
- ellipse(0,6,23,9,"#253d2e66");
- if(name==="Farn"){
-  // Kleines, wildes Waldwesen
-  ellipse(0,-13,17,15,"#c0b27a");
-  ellipse(-10,-23,10,13,"#7e9a60");
-  ellipse(10,-23,10,13,"#7e9a60");
-  ellipse(-5,-14,2,3,"#303a2b");
-  ellipse(6,-14,2,3,"#303a2b");
-  ellipse(0,-5,7,3,"#8d7950");
- }else{
-  ellipse(0,-13,17,14,"#a7a78a");
-  ellipse(-11,-22,8,11,"#777e69");
-  ellipse(11,-22,8,11,"#777e69");
-  ellipse(-5,-15,2,3,"#303a2b");
-  ellipse(5,-15,2,3,"#303a2b");
- }
- ctx.restore();
-}
-
-function label(x,y,t){
- ctx.font="12px system-ui";ctx.textAlign="center";
- ctx.fillStyle="#1e3028";ctx.fillText(t,x+1,y+1);
- ctx.fillStyle="#fff4d8";ctx.fillText(t,x,y);
-}
-
-function draw(){
- background();
-
- // Hintergrundwald
- for(let i=0;i<11;i++)tree(i*105+25,70+(i%3)*24,.8);
- for(let i=0;i<9;i++)tree(i*120+35,560,.95);
-
- // Einzelne Bäume
- tree(130,190,1.15);tree(270,115,.95);
- tree(840,270,1.1);tree(875,430,.95);
- tree(570,520,.8);tree(60,370,.9);
-
- // Farn
- creature(600,340,"Farn");label(600,310,"Farn");
-
- // Begleiter
- person(liora.x,liora.y,"liora");label(liora.x,liora.y+16,"Liora");
- // Spieler
- person(player.x,player.y,"player");label(player.x,player.y+16,"Du");
-
- // Lichtstimmung
- let glow=ctx.createRadialGradient(270,130,20,270,130,300);
- glow.addColorStop(0,"#fff4c322");glow.addColorStop(1,"#fff4c300");
- ctx.fillStyle=glow;ctx.fillRect(0,0,W,H);
-
- // Vignette
- let v=ctx.createRadialGradient(480,300,190,480,300,610);
- v.addColorStop(0,"#00000000");v.addColorStop(1,"#14231e55");
- ctx.fillStyle=v;ctx.fillRect(0,0,W,H);
-}
-
-function move(dx,dy){
- player.x=Math.max(20,Math.min(W-20,player.x+dx*22));
- player.y=Math.max(30,Math.min(H-20,player.y+dy*22));
- steps++;draw();
-}
-
-function interact(){
- let d=Math.hypot(player.x-liora.x,player.y-liora.y);
- let f=Math.hypot(player.x-600,player.y-340);
- if(d<85){
-  say("Liora sieht dich an. „Ich frage mich, welche Orte wir auf unserer Reise noch entdecken werden.“");
- }else if(f<85){
-  say("Farn beobachtet dich aufmerksam. Es wirkt neugierig, hält aber noch etwas Abstand.");
- }else{
-  say("Du blickst über die Mooslichtung. Der Weg führt tiefer in die Landschaft. Vielleicht wartet dort ein neues Abenteuer.");
- }
-}
-
-function battle(){
- let choice=prompt("Übungskampf mit Hox\n\n1 – Druckwelle\n2 – Ausweichen\n3 – Beobachten");
- if(choice==="1")say("Hox sammelt Kraft. Eine kontrollierte Druckwelle rollt über den Übungsplatz!");
- else if(choice==="2")say("Hox verlagert sein Gewicht und weicht dem Angriff geschickt aus.");
- else if(choice==="3")say("Hox bleibt ruhig und beobachtet die Bewegungen seines Gegenübers.");
- else say("Der Übungskampf wird auf einen späteren Zeitpunkt verschoben.");
-}
-
-function showTeam(){
- alert("DEIN VEYRA-TEAM\n\n"+team.join("\n")+"\n\nLIORAS VEYRA\nMiro");
-}
-
-function save(){
- localStorage.setItem("avarisSave",JSON.stringify({player,liora,team,steps}));
- say("Spielstand erfolgreich gespeichert.");
-}
-
-function load(){
- let s=localStorage.getItem("avarisSave");
- if(!s){say("Es wurde noch kein Spielstand gefunden.");return}
- try{
-  let d=JSON.parse(s);player=d.player;liora=d.liora;
-  team=d.team;steps=d.steps||0;draw();
-  say("Dein Spielstand wurde geladen.");
- }catch(e){say("Der Spielstand konnte nicht gelesen werden.")}
-}
-
-document.addEventListener("keydown",e=>{
- let k=e.key.toLowerCase();
- if(["arrowup","arrowdown","arrowleft","arrowright"," "].includes(k))e.preventDefault();
- if(k==="arrowup"||k==="w")move(0,-1);
- if(k==="arrowdown"||k==="s")move(0,1);
- if(k==="arrowleft"||k==="a")move(-1,0);
- if(k==="arrowright"||k==="d")move(1,0);
- if(k==="e")interact();
-});
-draw();
-</script>
-</body>
-</html>
+(()=>{
+const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');let vw=innerWidth,vh=innerHeight,dpr=Math.min(devicePixelRatio||1,2);function resize(){vw=innerWidth;vh=innerHeight;canvas.width=Math.floor(vw*dpr);canvas.height=Math.floor(vh*dpr);canvas.style.width=vw+'px';canvas.style.height=vh+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+const world={w:2200,h:1500};const player={x:690,y:770,dir:0,speed:210,frame:0};const liora={x:755,y:770,dir:0,frame:0,trust:2,follow:true,chat:0};const actors=[{id:'liora',x:755,y:770},{id:'farn',x:1280,y:690},{id:'jorik',x:410,y:460},{id:'oldman',x:1750,y:390}];
+let coins=8,steps=0,quest=0,dialogueDone=false,hasHerb=false,combat=null,modal=false,near=null,last=0,keys={},joy={x:0,y:0,active:false},saveKey='avaris_vertical_v1';
+const obstacles=[{x:170,y:190,w:370,h:190},{x:900,y:140,w:250,h:210},{x:1450,y:140,w:390,h:170},{x:130,y:1040,w:360,h:190},{x:1000,y:1080,w:350,h:190},{x:1750,y:1000,w:300,h:230},{x:530,y:560,w:150,h:100},{x:1600,y:650,w:130,h:110}];
+const trees=[];for(let i=0;i<115;i++){let x=(i*317+83)%world.w,y=(i*197+51)%world.h;if(Math.hypot(x-690,y-770)>175&&Math.hypot(x-1280,y-690)>115)trees.push({x,y,r:23+(i%4)*5})}
+const flowers=[];for(let i=0;i<260;i++)flowers.push({x:(i*137+31)%world.w,y:(i*239+71)%world.h,c:['#e8d7a1','#d8c6b8','#d2dba9','#d9b8a0'][i%4]});
+function say(who,text){document.querySelector('#speaker').textContent=who.toUpperCase();document.querySelector('#msg').textContent=text}
+function setQuest(t){document.querySelector('#quest').textContent=t}
+function open(html){modal=true;document.querySelector('#card').innerHTML=html;document.querySelector('#modal').classList.add('open')}
+function close(){modal=false;document.querySelector('#modal').classList.remove('open')}
+document.querySelector('#modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
+function collides(x,y){if(x<35||y<35||x>world.w-35||y>world.h-35)return true;return obstacles.some(o=>x>o.x-22&&x<o.x+o.w+22&&y>o.y-18&&y<o.y+o.h+18)}
+function moveActor(a,dx,dy,dt){if(!dx&&!dy)return;let len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;let nx=a.x+dx*a.speed*dt,ny=a.y+dy*a.speed*dt;if(!collides(nx,a.y))a.x=nx;if(!collides(a.x,ny))a.y=ny;a.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);a.frame+=dt*9}
+function interact(){if(modal)return;let candidates=[{id:'liora',x:liora.x,y:liora.y,d:Math.hypot(player.x-liora.x,player.y-liora.y)},{id:'farn',x:1280,y:690,d:Math.hypot(player.x-1280,player.y-690)},{id:'jorik',x:410,y:460,d:Math.hypot(player.x-410,player.y-460)},{id:'oldman',x:1750,y:390,d:Math.hypot(player.x-1750,player.y-390)}].sort((a,b)=>a.d-b.d);let a=candidates[0];if(a.d>100){say('ERZÄHLER','Hier gibt es gerade niemanden in Reichweite. Erkunde die Lichtung und nähere dich den Figuren.');return}if(a.id==='liora')talkLiora();if(a.id==='farn')talkFarn();if(a.id==='jorik')talkJorik();if(a.id==='oldman')talkOldman()}
+function talkLiora(){if(!dialogueDone){open(`<h2>Liora</h2><p>Sie blickt vom schmalen Pfad zu dir. Der Morgenwind spielt mit ihrem Haar.</p><p><i>„Ich habe nachgedacht. Wenn wir schon unterwegs sind, sollten wir nicht nur dem Weg folgen. Ich möchte herausfinden, was hinter den Hügeln liegt – und selbst entscheiden, was aus mir und Miro wird.“</i></p><div class="choices"><button class="choice" onclick="window.avarisChoice('agree')">„Dann erkunden wir die Welt gemeinsam.“</button><button class="choice" onclick="window.avarisChoice('ask')">„Was möchtest du als Erstes tun?“</button></div>`);return}open(`<h2>Liora</h2><p>„Ich bin hier. Und keine Sorge – ich kann selbst auf Dinge achten. Wenn ich etwas Interessantes entdecke, sage ich dir Bescheid.“</p><p class="small">Liora folgt dir, hält Abstand in engen Passagen und bleibt bei Gesprächen in deiner Nähe.</p><div class="choices"><button class="choice" onclick="window.avarisChoice('follow')">Gemeinsam weitergehen</button><button class="choice" onclick="window.avarisChoice('space')">Ihr etwas Freiraum lassen</button></div>`)}
+window.avarisChoice=(c)=>{close();if(c==='agree'||c==='ask'){dialogueDone=true;liora.follow=true;liora.trust++;quest=Math.max(quest,1);setQuest('Finde Jorik, den Kräuterkundigen, am westlichen Rand der Lichtung.');say('LIORA','„Gut. Dann lass uns herausfinden, was dieser Ort für uns bereithält.“')}if(c==='follow'){liora.follow=true;say('LIORA','„Ich bleibe bei dir.“')}if(c==='space'){liora.follow=false;say('LIORA','„Ich sehe mich ein wenig um. Wir treffen uns gleich wieder.“')}};
+function talkFarn(){open(`<h2>Farn</h2><p>Das kleine Veyra steht zwischen den Farnwedeln. Es beobachtet dich aufmerksam, die Ohren leicht nach vorn gerichtet.</p><p>Es wirkt neugierig, aber noch nicht bereit, sich dir anzuschließen.</p><div class="choices"><button class="choice" onclick="window.farnChoice('wait')">Ruhig bleiben und es beobachten</button><button class="choice" onclick="window.farnChoice('leave')">Ihm Raum lassen</button></div>`)}
+window.farnChoice=c=>{close();say('ERZÄHLER',c==='wait'?'Farn schnuppert in deine Richtung. Nach einem Moment wendet es sich wieder dem Gras zu. Vertrauen braucht Zeit.':'Du ziehst dich zurück. Farn wirkt erleichtert und bleibt in der Nähe.')};
+function talkJorik(){open(`<h2>Jorik, der Kräuterkundige</h2><p>Zwischen Bündeln getrockneter Pflanzen sortiert Jorik seine Vorräte. „Ah, Reisende. Wenn ihr zur alten Brücke wollt, könnte ich eure Hilfe gebrauchen. Mir fehlen Sonnenknollen vom sonnigen Hang.“</p><div class="choices"><button class="choice" onclick="window.jorikChoice('accept')">„Ich sehe mich danach um.“</button><button class="choice" onclick="window.jorikChoice('later')">„Vielleicht später.“</button></div>`)}
+window.jorikChoice=c=>{close();if(c==='accept'){quest=Math.max(quest,2);setQuest('Suche am sonnigen Hang nach Sonnenknollen.');say('JORIK','„Danke. Der Hang liegt östlich von hier. Achte auf die wilden Veyra.“')}else say('JORIK','„Kein Problem. Ich laufe nicht weg.“')};
+function talkOldman(){open(`<h2>Der alte Wegwart</h2><p>Der Mann sitzt auf einem umgestürzten Baumstamm. „Der Pfad nach Thannbrück ist seit dem letzten Regen schlecht zu passieren. Und im Wald treiben sich unruhige Veyra herum.“</p><p>„Wenn ihr weiterzieht, haltet zusammen.“</p><div class="choices"><button class="choice" onclick="close();say('WEGWART','„Der Weg nach Osten führt nach Thannbrück. Nehmt euch Zeit – Avaris läuft nicht davon.“')">Nach Thannbrück fragen</button></div>`)}
+function team(){open(`<h2>Deine Reisegruppe</h2><div class="combatrow"><div class="orb"></div><div class="stats"><b>Hox</b><div class="small">Druckwelle · Kontrolle und Stabilität trainieren</div></div></div><div class="combatrow"><div class="orb" style="background:radial-gradient(circle at 35% 30%,#c6d39c,#6d8754 60%,#304432)"></div><div class="stats"><b>Buri</b><div class="small">Ausdauer · gleichmäßige Belastung</div></div></div><div class="combatrow"><div class="orb" style="background:radial-gradient(circle at 35% 30%,#c9b8a0,#88745b 60%,#40362c)"></div><div class="stats"><b>Wuro</b><div class="small">Ausdauer · Standfestigkeit</div></div></div><div class="combatrow"><div class="orb" style="background:radial-gradient(circle at 35% 30%,#e5d9b1,#8a8b73 60%,#414b3c)"></div><div class="stats"><b>Tock-Tock</b><div class="small">Bereit für weitere Übungen</div></div></div><p class="small">Liora reist mit Miro. Sie entscheidet selbst über Training und Wettkämpfe.</p>`)}
+function journal(){open(`<h2>Reisetagebuch</h2><p><b>Mooslichtung</b><br>Der Unbekannte ist mit Liora unterwegs. Die Reise durch Avaris hat gerade erst begonnen.</p><p><b>Aktuelle Aufgabe</b><br>${document.querySelector('#quest').textContent}</p><p class="small">Schritte auf der Lichtung: ${steps} · Silberkronen: ${coins}</p>`)}
+function startBattle(){combat={hp:42,max:42,enemy:30,turn:0};renderBattle()}
+function renderBattle(){open(`<h2>Übungskampf</h2><p>Hox stellt sich einem wilden Übungsgegner. Beobachte seine Reaktion und entscheide über den nächsten Schritt.</p><div class="combatrow"><div class="orb"></div><div class="stats"><b>Hox</b><div class="small">Ausdauer ${combat.hp}/${combat.max}</div><div class="hp"><i style="width:${combat.hp/combat.max*100}%"></i></div></div></div><div class="combatrow"><div class="orb enemy"></div><div class="stats"><b>Übungsgegner</b><div class="small">Kondition ${combat.enemy}/30</div><div class="hp"><i style="width:${combat.enemy/30*100}%"></i></div></div></div><div class="choices"><button class="choice" onclick="window.battleMove('wave')">Druckwelle – kräftiger Angriff</button><button class="choice" onclick="window.battleMove('guard')">Standfest bleiben – Schaden abfangen</button><button class="choice" onclick="window.battleMove('feint')">Seitlich ausweichen – Gelegenheit suchen</button><button class="choice" onclick="window.battleMove('stop')">Kampf beenden</button></div>`)}
+window.battleMove=m=>{if(m==='stop'){combat=null;close();say('ERZÄHLER','Der Übungskampf ist beendet. Hox schüttelt sich und kommt zu dir zurück.');return}let damage=m==='wave'?12:m==='feint'?7:2;combat.enemy=Math.max(0,combat.enemy-damage);if(combat.enemy>0){combat.hp=Math.max(0,combat.hp-(m==='guard'?2:6));}if(combat.enemy<=0||combat.hp<=0){let won=combat.enemy<=0;combat=null;close();say('ERZÄHLER',won?'Hox setzt eine präzise Druckwelle ein und gewinnt den Übungskampf. Er wirkt zufrieden, aber nicht erschöpft.':'Hox geht auf Abstand. Der Übungskampf ist vorbei – seine Kräfte sind aufgebraucht.');return}renderBattle()};
+function update(dt){let dx=(keys.right?1:0)-(keys.left?1:0)+joy.x,dy=(keys.down?1:0)-(keys.up?1:0)+joy.y;if(Math.hypot(dx,dy)>.12){moveActor(player,dx,dy,dt);steps+=dt*4}if(liora.follow){let d=Math.hypot(player.x-liora.x,player.y-liora.y);if(d>75){let dx=player.x-liora.x,dy=player.y-liora.y;let speed=d>230?270:190;let len=Math.hypot(dx,dy);let ox=liora.x,oy=liora.y;let nx=liora.x+dx/len*speed*dt,ny=liora.y+dy/len*speed*dt;if(!collides(nx,liora.y))liora.x=nx;if(!collides(liora.x,ny))liora.y=ny;liora.dir=Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0);liora.frame+=dt*8}else{liora.frame+=dt*2}}else if(Math.hypot(player.x-liora.x,player.y-liora.y)>260){liora.follow=true;say('LIORA','„Da bist du ja. Ich habe mich ein wenig umgesehen.“')}near=null;for(let a of [{id:'Liora',x:liora.x,y:liora.y},{id:'Farn',x:1280,y:690},{id:'Jorik',x:410,y:460},{id:'Wegwart',x:1750,y:390}])if(Math.hypot(player.x-a.x,player.y-a.y)<100){near=a.id;break}}
+function drawPerson(x,y,type,dir,frame){let bob=Math.sin(frame*7)*1.8;ctx.save();ctx.translate(x,y+bob);ctx.fillStyle='#17231c55';ctx.beginPath();ctx.ellipse(0,3,14,6,0,0,Math.PI*2);ctx.fill();let leg=Math.sin(frame*9)*3;ctx.fillStyle=type==='liora'?'#514238':'#384b4d';ctx.fillRect(-7,-12+leg,5,14);ctx.fillRect(2,-12-leg,5,14);ctx.fillStyle=type==='liora'?'#a77e60':'#526d76';ctx.beginPath();ctx.roundRect(-10,-32,20,23,6);ctx.fill();ctx.fillStyle='#e2bc98';ctx.beginPath();ctx.arc(0,-39,9,0,Math.PI*2);ctx.fill();ctx.fillStyle=type==='liora'?'#704a3b':'#403a33';ctx.beginPath();ctx.arc(0,-43,9,Math.PI,Math.PI*2);ctx.fill();if(type==='liora'){ctx.fillRect(-10,-42,4,17);ctx.fillRect(7,-42,4,15)}ctx.restore()}
+function drawFarn(x,y){ctx.save();ctx.translate(x,y);ctx.fillStyle='#17231c55';ctx.beginPath();ctx.ellipse(0,3,17,6,0,0,7);ctx.fill();ctx.fillStyle='#829968';ctx.beginPath();ctx.ellipse(0,-12,14,12,0,0,7);ctx.fill();ctx.fillStyle='#a5b57a';ctx.beginPath();ctx.ellipse(-10,-22,7,12,-.5,0,7);ctx.ellipse(10,-22,7,12,.5,0,7);ctx.fill();ctx.fillStyle='#29352a';ctx.beginPath();ctx.arc(-5,-14,1.5,0,7);ctx.arc(5,-14,1.5,0,7);ctx.fill();ctx.restore()}
+function drawTree(x,y,r){ctx.fillStyle='#1b302855';ctx.beginPath();ctx.ellipse(x+7,y+8,r*1.1,r*.48,0,0,7);ctx.fill();ctx.fillStyle='#614b36';ctx.fillRect(x-5,y-r*.65,10,r*.9);let g=ctx.createRadialGradient(x-r*.35,y-r*.8,2,x,y-r*.35,r*1.35);g.addColorStop(0,'#91a96d');g.addColorStop(.55,'#52794e');g.addColorStop(1,'#294c39');ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y-r*.55,r,0,7);ctx.fill();ctx.fillStyle='#d2d69a22';ctx.beginPath();ctx.arc(x-r*.3,y-r*.8,r*.4,0,7);ctx.fill();}
+function render(){ctx.clearRect(0,0,vw,vh);let scale=Math.max(vw/960,vh/600);let viewW=vw/scale,viewH=vh/scale;let camX=Math.max(0,Math.min(world.w-viewW,player.x-viewW/2)),camY=Math.max(0,Math.min(world.h-viewH,player.y-viewH/2));ctx.save();ctx.scale(scale,scale);ctx.translate(-camX,-camY);
+let bg=ctx.createLinearGradient(0,0,0,world.h);bg.addColorStop(0,'#82946a');bg.addColorStop(.5,'#718b61');bg.addColorStop(1,'#526f51');ctx.fillStyle=bg;ctx.fillRect(0,0,world.w,world.h);
+// winding trail
+ctx.strokeStyle='#b9a17c';ctx.lineWidth=105;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(-50,880);ctx.bezierCurveTo(300,820,470,1030,760,880);ctx.bezierCurveTo(1030,730,1080,490,1410,520);ctx.bezierCurveTo(1690,550,1800,780,2260,650);ctx.stroke();ctx.strokeStyle='#d6c39b55';ctx.lineWidth=3;ctx.stroke();
+// stream
+ctx.strokeStyle='#3d7777';ctx.lineWidth=70;ctx.beginPath();ctx.moveTo(40,250);ctx.bezierCurveTo(450,330,540,80,900,190);ctx.bezierCurveTo(1200,290,1480,180,1850,260);ctx.stroke();ctx.strokeStyle='#9cc6b577';ctx.lineWidth=3;ctx.stroke();
+for(let f of flowers){ctx.fillStyle=f.c;ctx.globalAlpha=.72;ctx.beginPath();ctx.arc(f.x,f.y,2.1,0,7);ctx.fill()}ctx.globalAlpha=1;
+for(let o of obstacles){ctx.fillStyle='#40533b';ctx.beginPath();ctx.roundRect(o.x,o.y,o.w,o.h,22);ctx.fill();ctx.strokeStyle='#9eb17b55';ctx.lineWidth=3;ctx.stroke();ctx.fillStyle='#526e4c';ctx.beginPath();ctx.roundRect(o.x+9,o.y+9,o.w-18,o.h-18,18);ctx.fill()}
+for(let t of trees)drawTree(t.x,t.y,t.r);
+// landmarks
+ctx.fillStyle='#6e5137';ctx.fillRect(350,390,120,75);ctx.fillStyle='#b18b5c';ctx.beginPath();ctx.moveTo(335,395);ctx.lineTo(410,335);ctx.lineTo(485,395);ctx.fill();ctx.fillStyle='#e0c58f';ctx.fillRect(395,420,28,45);ctx.fillStyle='#d8d0b1';ctx.font='16px Georgia';ctx.fillText('Joriks Hütte',365,490);
+ctx.fillStyle='#8c7652';ctx.fillRect(1690,330,115,70);ctx.fillStyle='#c2a678';ctx.beginPath();ctx.moveTo(1675,335);ctx.lineTo(1748,280);ctx.lineTo(1820,335);ctx.fill();ctx.fillStyle='#263a31';ctx.fillRect(1735,355,25,45);
+// characters & Veyra
+let drawables=[{y:liora.y,fn:()=>drawPerson(liora.x,liora.y,'liora',liora.dir,liora.frame)},{y:player.y,fn:()=>drawPerson(player.x,player.y,'player',player.dir,player.frame)},{y:690,fn:()=>drawFarn(1280,690)},{y:450,fn:()=>drawPerson(410,450,'jorik',0,0)},{y:390,fn:()=>drawPerson(1750,390,'old',0,0)}].sort((a,b)=>a.y-b.y);drawables.forEach(d=>d.fn());
+ctx.restore();if(near){ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.fillStyle='#10201de8';ctx.beginPath();ctx.roundRect(vw/2-75,vh-112,150,28,9);ctx.fill();ctx.fillStyle='#f0e8d1';ctx.fillText('E  ·  '+near,vw/2,vh-94)} }
+function loop(t){let dt=Math.min(.04,(t-last)/1000||0);last=t;if(!modal)update(dt);render();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+addEventListener('keydown',e=>{let k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(k==='w'||k==='arrowup')keys.up=true;if(k==='s'||k==='arrowdown')keys.down=true;if(k==='a'||k==='arrowleft')keys.left=true;if(k==='d'||k==='arrowright')keys.right=true;if(k==='e'||k==='enter')interact();if(k==='escape')close()});addEventListener('keyup',e=>{let k=e.key.toLowerCase();if(k==='w'||k==='arrowup')keys.up=false;if(k==='s'||k==='arrowdown')keys.down=false;if(k==='a'||k==='arrowleft')keys.left=false;if(k==='d'||k==='arrowright')keys.right=false});
+const joyEl=document.querySelector('#joy'),nub=document.querySelector('#nub');function joyStart(e){joy.active=true;joyEl.setPointerCapture(e.pointerId);joyMove(e)}function joyMove(e){if(!joy.active)return;let r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.hypot(dx,dy),max=39;if(len>max){dx=dx/len*max;dy=dy/len*max}joy.x=dx/max;joy.y=dy/max;nub.style.transform=`translate(${dx}px,${dy}px)`}function joyEnd(){joy.active=false;joy.x=joy.y=0;nub.style.transform='translate(0,0)'}joyEl.addEventListener('pointerdown',joyStart);joyEl.addEventListener('pointermove',joyMove);joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+document.querySelector('#talkBtn').onclick=interact;document.querySelector('#teamBtn').onclick=team;document.querySelector('#journalBtn').onclick=journal;
+function save(){localStorage.setItem(saveKey,JSON.stringify({player,liora,coins,steps,quest,dialogueDone,hasHerb}));say('ERZÄHLER','Dein Spielstand wurde in diesem Browser gespeichert.')}function load(){let s=localStorage.getItem(saveKey);if(!s){say('ERZÄHLER','Noch kein neuer Avaris-Spielstand vorhanden.');return}try{let d=JSON.parse(s);Object.assign(player,d.player);Object.assign(liora,d.liora);coins=d.coins;steps=d.steps;quest=d.quest;dialogueDone=d.dialogueDone;hasHerb=d.hasHerb;document.querySelector('#coin').textContent=coins+' Silberkronen';setQuest(quest>=2?'Suche am sonnigen Hang nach Sonnenknollen.':'Sprich mit Liora und erkunde die Lichtung.');say('ERZÄHLER','Spielstand geladen.')}catch(e){say('ERZÄHLER','Der Spielstand konnte nicht geladen werden.')}}
+if(localStorage.getItem(saveKey))load();
+window.addEventListener('beforeunload',()=>{if(!modal)localStorage.setItem(saveKey,JSON.stringify({player,liora,coins,steps,quest,dialogueDone,hasHerb}))});
+})();
+</script></body></html>
