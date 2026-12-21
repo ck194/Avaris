@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Avaris – Die Welt der Veyra</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#17251e;color:#f2ead8;font-family:Georgia,serif}
+header{padding:14px;text-align:center;background:#263b2d}
+h1{margin:0;color:#e8c982}
+#game{display:block;width:100%;max-width:900px;margin:auto;background:#64865a;touch-action:none}
+.panel{max-width:900px;margin:auto;padding:12px;background:#263b2d}
+button{background:#b18a50;color:#fff4dc;border:1px solid #e0bd79;border-radius:8px;padding:10px;margin:3px;font-size:15px}
+#log{min-height:48px;color:#e8d5a9;padding:8px}
+.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.dpad{display:grid;grid-template-columns:48px 48px 48px;gap:4px;justify-content:center}
+.dpad button{height:45px;margin:0}
+</style>
+</head>
+<body>
+<header><h1>AVARIS</h1><div>Eine Welt voller Veyra</div></header>
+<canvas id="game" width="800" height="500"></canvas>
+<div class="panel">
+  <div id="status">Der Unbekannte · Mooslichtung</div>
+  <div id="log">Du stehst auf einer Lichtung. Liora wartet in deiner Nähe.</div>
+  <div class="controls">
+    <button onclick="interact()">Untersuchen / Sprechen</button>
+    <button onclick="battle()">Übungskampf</button>
+    <button onclick="showTeam()">Team</button>
+    <button onclick="save()">Speichern</button>
+    <button onclick="load()">Laden</button>
+  </div>
+  <div class="dpad">
+    <span></span><button onclick="move(0,-1)">▲</button><span></span>
+    <button onclick="move(-1,0)">◀</button><button onclick="move(0,1)">▼</button><button onclick="move(1,0)">▶</button>
+  </div>
+</div>
+<script>
+const c=document.getElementById("game"),ctx=c.getContext("2d");
+let player={x:390,y:300};
+let liora={x:480,y:300};
+let world={};
+let team=["Hox","Buri","Wuro","Tock-Tock"];
+let names=["Liora","Miro","Farn"];
+let message="Du stehst auf einer Lichtung. Liora wartet in deiner Nähe.";
+let steps=0;
+
+function draw(){
+ ctx.clearRect(0,0,800,500);
+ ctx.fillStyle="#72945d";ctx.fillRect(0,0,800,500);
+ // Wiesenflächen
+ for(let i=0;i<45;i++){
+  let x=(i*173)%800,y=(i*97)%500;
+  ctx.fillStyle=i%2?"#668954":"#7d9d64";
+  ctx.fillRect(x,y,35,25);
+ }
+ // Weg
+ ctx.fillStyle="#b6a078";
+ ctx.beginPath();ctx.moveTo(0,380);ctx.quadraticCurveTo(300,300,450,350);
+ ctx.quadraticCurveTo(620,400,800,250);ctx.lineTo(800,290);
+ ctx.quadraticCurveTo(620,440,450,390);ctx.quadraticCurveTo(300,340,0,420);ctx.fill();
+ // Bäume
+ for(let i=0;i<16;i++){
+  let x=(i*211+60)%780,y=(i*137+30)%450;
+  ctx.fillStyle="#493d2b";ctx.fillRect(x+12,y+22,9,25);
+  ctx.fillStyle="#315b39";ctx.beginPath();ctx.arc(x+16,y+15,22,0,7);ctx.fill();
+ }
+ // kleiner Teich
+ ctx.fillStyle="#477f91";ctx.beginPath();ctx.ellipse(670,100,65,35,0,0,7);ctx.fill();
+ // Liora
+ person(liora.x,liora.y,"#d6b77c","Liora");
+ // Spieler
+ person(player.x,player.y,"#d9e0d0","Du");
+ // Farn
+ ctx.fillStyle="#d2bd86";ctx.beginPath();ctx.arc(600,280,13,0,7);ctx.fill();
+ ctx.fillStyle="#423c31";ctx.fillText("Farn",585,260);
+}
+function person(x,y,color,label){
+ ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y-13,9,0,7);ctx.fill();
+ ctx.fillStyle="#354638";ctx.fillRect(x-8,y-5,16,22);
+ ctx.fillStyle="#fff";ctx.fillText(label,x-15,y+30);
+}
+function move(dx,dy){
+ player.x=Math.max(15,Math.min(785,player.x+dx*18));
+ player.y=Math.max(15,Math.min(485,player.y+dy*18));
+ steps++;
+ draw();
+ document.getElementById("status").textContent="Mooslichtung · Schritte: "+steps;
+}
+function say(t){
+ message=t;document.getElementById("log").textContent=t;
+}
+function interact(){
+ let d=Math.hypot(player.x-liora.x,player.y-liora.y);
+ if(d<75){
+  say("Liora lächelt. „Ein schöner Morgen. Wohin führt unser Weg wohl als Nächstes?“");
+ }else if(Math.hypot(player.x-600,player.y-280)<75){
+  say("Farn beobachtet dich vorsichtig. Es scheint noch nicht entschieden zu haben, ob es dir vertraut.");
+ }else{
+  say("Du entdeckst Gras, alte Bäume und einen schmalen Weg. Die Welt von Avaris wartet.");
+ }
+}
+function battle(){
+ say("Ein Übungskampf beginnt! Hox tritt vor. Was möchtest du tun?");
+ let choice=prompt("1 = Druckwelle einsetzen\n2 = Ausweichen\n3 = Abwarten");
+ if(choice==="1")say("Hox bündelt seine Kraft und entfesselt eine kontrollierte Druckwelle!");
+ else if(choice==="2")say("Hox weicht geschickt zur Seite aus.");
+ else say("Hox beobachtet den Gegner und wartet auf eine Gelegenheit.");
+}
+function showTeam(){
+ alert("Deine Veyra:\n"+team.join("\n")+"\n\nLioras Veyra: Miro");
+}
+function save(){
+ localStorage.setItem("avarisSave",JSON.stringify({player,liora,team,steps}));
+ say("Dein Spielstand wurde in diesem Browser gespeichert.");
+}
+function load(){
+ let s=localStorage.getItem("avarisSave");
+ if(!s){say("Noch kein Spielstand vorhanden.");return}
+ let d=JSON.parse(s);player=d.player;liora=d.liora;team=d.team;steps=d.steps;
+ draw();say("Spielstand geladen!");
+}
+document.addEventListener("keydown",e=>{
+ let k=e.key.toLowerCase();
+ if(k==="arrowup"||k==="w")move(0,-1);
+ if(k==="arrowdown"||k==="s")move(0,1);
+ if(k==="arrowleft"||k==="a")move(-1,0);
+ if(k==="arrowright"||k==="d")move(1,0);
+ if(k==="e")interact();
+});
+draw();
+</script>
+</body>
+</html>
